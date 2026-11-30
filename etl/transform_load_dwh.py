@@ -1,8 +1,3 @@
-"""
-Transform + Load: Staging → DWH.
-Бракованные movement_id из quarantine исключаются из факта.
-"""
-
 from typing import Optional
 from load_staging import get_ch_client
 
@@ -93,9 +88,6 @@ def load_dim_zone(batch_id: Optional[str] = None):
 
 
 def load_fact_movements(batch_id: Optional[str] = None):
-    """
-    В факт не попадают movement_id, которые в quarantine по этому batch.
-    """
     client = get_ch_client()
     batch_filter = f"AND m.batch_id = '{batch_id}'" if batch_id else ""
     quarantine_filter = ""
@@ -166,7 +158,7 @@ def load_fact_balances(batch_id: Optional[str] = None):
 
 
 def run_transform_load(batch_id: Optional[str] = None):
-    print("Transform + Load → DWH...")
+    print("transform + load -> dwh")
     load_dim_warehouse(batch_id)
     load_dim_zone(batch_id)
     load_dim_product(batch_id)

@@ -1,8 +1,4 @@
--- исследование производительности
--- одинаковые по смыслу запросы: PostgreSQL (OLTP) vs ClickHouse (DWH/marts)
 
--- Clickhouse запросы
--- оборот по товарам
 SELECT
     product_sk,
     sum(abs(quantity)) AS turnover,
@@ -12,7 +8,6 @@ GROUP BY product_sk
 ORDER BY turnover DESC
 LIMIT 50;
 
--- оборот по дням
 SELECT
     toDate(movement_dt) AS d,
     sum(abs(quantity)) AS turnover,
@@ -21,7 +16,6 @@ FROM dwh.fact_stock_movements
 GROUP BY d
 ORDER BY d;
 
--- топ складов по отгрузкам
 SELECT
     warehouse_sk,
     sumIf(abs(quantity), quantity < 0) AS qty_out,
@@ -30,8 +24,6 @@ FROM dwh.fact_stock_movements
 GROUP BY warehouse_sk
 ORDER BY qty_out DESC;
 
-
--- PostgreSQL запросы
 SELECT product_id,
 sum(abs(quantity)) AS turnover,
 count(*) AS ops

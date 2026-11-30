@@ -1,7 +1,3 @@
-"""
-Load в Staging (ClickHouse) + технические атрибуты.
-"""
-
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 import uuid
@@ -35,20 +31,15 @@ def load_to_staging(
     batch_id: str,
     extracted_at: datetime,
 ) -> int:
-    """
-    Пишет строки в staging.<table>, добавляя технические поля.
-    """
     if not rows:
         return 0
 
     client = get_ch_client()
     source_id = config.source_id
 
-    # Нормализуем строки + тех. атрибуты
     prepared = []
     for r in rows:
         item = dict(r)
-        # Boolean → UInt8
         for k, v in list(item.items()):
             if isinstance(v, bool):
                 item[k] = 1 if v else 0
@@ -102,7 +93,6 @@ def get_watermark(table: str) -> datetime | None:
 
 
 def cleanup_staging(retention_days: int | None = None):
-    """Удаляет старые батчи из staging (по extracted_at)."""
     days = retention_days or config.staging_retention_days
     client = get_ch_client()
     tables = [

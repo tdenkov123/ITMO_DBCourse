@@ -1,9 +1,5 @@
--- аналитические витрины
 
 CREATE DATABASE IF NOT EXISTS marts;
-
--- витрина 1 - оборот товаров
--- зерно: день × склад × товар
 
 CREATE TABLE IF NOT EXISTS marts.mart_product_turnover
 (
@@ -28,9 +24,6 @@ CREATE TABLE IF NOT EXISTS marts.mart_product_turnover
 ENGINE = MergeTree()
 PARTITION BY toYYYYMM(turnover_date)
 ORDER BY (turnover_date, warehouse_sk, product_sk);
-
--- витрина 2 - складские остатки
--- зерно: день × склад × товар
 
 CREATE TABLE IF NOT EXISTS marts.mart_stock_balances
 (

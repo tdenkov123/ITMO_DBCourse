@@ -22,5 +22,5 @@ FROM
 (
     SELECT toDate('2023-01-01') + number AS d
     FROM system.numbers
-    LIMIT 365 * 4 + 2   -- ~4 года
+    LIMIT 365 * 4 + 2
 );

@@ -1,10 +1,7 @@
--- наполнение витрин из DWH (перезапуск идемпотентен при TRUNCATE, а также повторной вставке)
 
--- очистка при полной пересборке витрин
 TRUNCATE TABLE IF EXISTS marts.mart_product_turnover;
 TRUNCATE TABLE IF EXISTS marts.mart_stock_balances;
 
--- оборот
 INSERT INTO marts.mart_product_turnover
 SELECT
     toDate(f.movement_dt)                     AS turnover_date,
@@ -42,8 +39,6 @@ GROUP BY
     product_name,
     category_name;
 
-
--- остатки
 INSERT INTO marts.mart_stock_balances
 SELECT
     b.balance_date,

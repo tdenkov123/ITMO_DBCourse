@@ -1,8 +1,3 @@
-"""
-Журнал загрузок ETL (п. 10 задания).
-Одна запись на запуск — пишется только после завершения.
-"""
-
 from datetime import datetime
 from typing import Optional
 
@@ -19,10 +14,6 @@ def log_batch(
     rows_rejected: int = 0,
     error_message: Optional[str] = None,
 ) -> None:
-    """
-    Финальная регистрация запуска ETL.
-    started_at передаётся из main (зафиксирован в начале прогона).
-    """
     client = get_ch_client()
     client.execute(
         """

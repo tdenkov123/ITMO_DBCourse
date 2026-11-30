@@ -1,12 +1,3 @@
-"""
-Точка входа ETL.
-
-Примеры:
-  python main.py --mode initial
-  python main.py --mode incremental
-  python main.py --mode cleanup
-"""
-
 import argparse
 from datetime import datetime
 
@@ -146,7 +137,7 @@ def run_incremental():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ETL PostgreSQL → ClickHouse")
+    parser = argparse.ArgumentParser(description="ETL postgres - clickhouse")
     parser.add_argument(
         "--mode",
         choices=["initial", "incremental", "cleanup"],

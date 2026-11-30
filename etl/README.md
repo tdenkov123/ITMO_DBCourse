@@ -1,32 +1,31 @@
-# ETL: PostgreSQL → Staging → ClickHouse DWH
+Склад. Postgres, потом ClickHouse.
 
-## Режимы
+Сначала поднять базы из корня репозитория:
 
-| Режим | Команда | Что делает |
-|-------|---------|------------|
-| Initial Load | `python -m generator.etl.main --mode initial` | Полная загрузка всей истории |
-| Incremental | `python -m generator.etl.main --mode incremental` | Только новые/изменённые по `modified_at` |
-| Cleanup | `python -m generator.etl.main --mode cleanup` | Удаление старых данных из staging |
+docker compose up -d
+bash scripts/apply.sh
 
-## Механизм инкремента
+Дальше генератор, тоже из корня:
 
-**modified_at + watermark (high-water mark)**
+python -m generator.main --mode primary --rows 5000
+python -m generator.main --mode incremental --days 7
 
-1. В `staging.etl_watermarks` хранится последний успешно обработанный `modified_at` по каждой таблице.
-2. При incremental читаем из PostgreSQL: `WHERE modified_at > watermark`.
-3. После успешной загрузки watermark обновляется.
+Сам etl запускается из этой папки:
 
-Полное перечитывание таблиц при инкременте **не выполняется**.
+python main.py --mode initial
+python main.py --mode incremental
+python main.py --mode cleanup
 
-## Staging
+initial тащит таблицы целиком.
+incremental берет только modified_at новее метки в staging.etl_watermarks.
+cleanup выкидывает из staging строки старше 14 дней, число в config.py.
 
-- Назначение: буфер, аудит, повторная обработка, data quality.
-- Тех. атрибуты: `source_id`, `extracted_at`, `batch_id`, `source_modified_at`.
-- Срок хранения: 14 дней (настраивается в `config.py`).
-- Очистка: `ALTER TABLE ... DELETE WHERE extracted_at < now() - INTERVAL N DAY`.
+Папки рядом, не внутри etl:
+generator - заливка склада
+scripts/postgresql - таблицы oltp
+scripts/clickhouse/staging - буфер, карантин, журнал
+scripts/clickhouse/dwh - измерения и факты
+analytics - витрины и запросы, их гонять руками в клиенте
 
-## Зависимости
-
-```bash
-pip install psycopg2-binary clickhouse-driver
-```
+Пакеты: psycopg2-binary, clickhouse-driver, python-dotenv.
+Порты как в .env: postgres 5433, clickhouse 9000, пароль clickhouse.

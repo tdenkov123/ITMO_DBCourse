@@ -1,7 +1,3 @@
-"""
-Extract: чтение из PostgreSQL.
-"""
-
 from datetime import datetime
 from typing import Optional, List, Any, Tuple
 
@@ -26,12 +22,6 @@ def extract_table(
     watermark: Optional[datetime] = None,
     full: bool = False,
 ) -> Tuple[List[dict], datetime]:
-    """
-    Читает таблицу из PostgreSQL.
-    full=True  → вся таблица (initial load)
-    иначе      → только modified_at > watermark (incremental)
-    Возвращает (строки, max_modified_at в выборке).
-    """
     with get_pg_conn() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             if full or watermark is None:

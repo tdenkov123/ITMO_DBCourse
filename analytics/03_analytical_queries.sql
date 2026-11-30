@@ -1,6 +1,4 @@
--- аналитические запросы
 
--- топ-20 товаров по обороту (движению)
 SELECT
     product_sk,
     product_name,
@@ -12,8 +10,6 @@ GROUP BY product_sk, product_name, category_name
 ORDER BY total_turnover DESC
 LIMIT 20;
 
-
--- товары с минимальным оборотом, при этом движения были
 SELECT
     product_sk,
     product_name,
@@ -25,8 +21,6 @@ HAVING total_turnover > 0
 ORDER BY total_turnover ASC
 LIMIT 20;
 
-
--- динамика поступлений и отгрузок по месяцам
 SELECT
     toStartOfMonth(turnover_date) AS month,
     sum(qty_in)  AS total_in,
@@ -36,8 +30,6 @@ FROM marts.mart_product_turnover
 GROUP BY month
 ORDER BY month;
 
-
--- сезонность: оборот по месяцам и дням недели
 SELECT
     d.month,
     d.month_name,
@@ -50,8 +42,6 @@ JOIN dwh.dim_date d ON f.date_key = d.date_key
 GROUP BY d.month, d.month_name, d.day_of_week, d.day_name
 ORDER BY d.month, d.day_of_week;
 
-
--- средний объём операции по типу движения
 SELECT
     mt.movement_type_name,
     count()                AS ops,
@@ -62,8 +52,6 @@ JOIN dwh.dim_movement_type mt ON f.movement_type_sk = mt.movement_type_sk
 GROUP BY mt.movement_type_name
 ORDER BY ops DESC;
 
-
--- изменение «стоимости» по товарам, топ по месяцам
 SELECT
     product_sk,
     toStartOfMonth(movement_dt) AS month,
@@ -73,8 +61,6 @@ WHERE amount != 0
 GROUP BY product_sk, month
 ORDER BY product_sk, month;
 
-
--- объём поставок и число операций
 SELECT
     s.supplier_sk,
     s.supplier_name,
@@ -91,8 +77,6 @@ GROUP BY s.supplier_sk, s.supplier_name
 ORDER BY qty_supplied DESC
 LIMIT 30;
 
-
--- текущие остатки (на последнюю дату в витрине)
 SELECT
     product_sk,
     product_name,
@@ -104,8 +88,6 @@ WHERE balance_date = (SELECT max(balance_date) FROM marts.mart_stock_balances)
 ORDER BY quantity ASC
 LIMIT 50;
 
-
--- топ-5 товаров, у которых чаще всего был остаток < 0
 SELECT
     balance_date,
     product_sk,
@@ -124,8 +106,6 @@ WHERE product_sk IN (
 )
 ORDER BY product_sk, balance_date;
 
-
--- потенциальный дефицит: остаток ≤ 0 или очень низкий при большом расходе
 SELECT
     b.product_sk,
     b.product_name,
@@ -149,8 +129,6 @@ WHERE b.balance_date = (SELECT max(balance_date) FROM marts.mart_stock_balances)
 ORDER BY current_qty ASC
 LIMIT 50;
 
-
--- показатели за разные периоды: текущий месяц vs предыдущий
 SELECT
     product_sk,
     product_name,
@@ -174,8 +152,6 @@ FROM (
 ORDER BY product_sk, month
 LIMIT 100;
 
-
--- рейтинг товаров внутри категории
 SELECT
     category_name,
     product_name,
@@ -194,8 +170,6 @@ FROM (
 ORDER BY category_name, rank_in_category
 LIMIT 100;
 
-
--- скользящее среднее оборота по дням
 SELECT
     turnover_date,
     daily_turnover,

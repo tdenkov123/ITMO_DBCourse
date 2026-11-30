@@ -1,7 +1,3 @@
-"""
-Контроль качества данных + запись в quarantine.
-"""
-
 from datetime import datetime, date
 from typing import List, Dict, Any, Tuple
 import json
@@ -44,9 +40,6 @@ def check_stock_movements(
     valid_product_ids: set,
     valid_zone_ids: set,
 ) -> Tuple[List[dict], List[dict]]:
-    """
-    Возвращает (good_rows, rejects).
-    """
     good = []
     rejects = []
 
@@ -108,8 +101,6 @@ def check_stock_movements(
                     f"unknown movement_type={mtype}", r, extracted_at)
             bad = True
 
-        # Логически странно: отгрузка с положительным quantity в нашей модели quantity уже со знаком
-        # (приход +, расход -). Если shipment и quantity > 0 — подозрительно.
         if mtype == "shipment" and qty is not None and qty > 0:
             _reject(rejects, batch_id, "stock_movements", pk, "LOGIC_ERROR",
                     "shipment with positive quantity", r, extracted_at)
@@ -192,7 +183,6 @@ def save_quarantine(rejects: List[dict]) -> int:
 
 def fetch_staging_rows(table: str, batch_id: str) -> List[dict]:
     client = get_ch_client()
-    # clickhouse_driver возвращает кортежи — читаем через WITH names если возможно
     rows = client.execute(
         f"SELECT * FROM staging.{table} WHERE batch_id = %(b)s",
         {"b": batch_id},
@@ -211,30 +201,22 @@ def fetch_id_set(table: str, id_col: str, batch_id: str | None = None) -> set:
             {"b": batch_id},
         )
     else:
-        # для справочников можно брать все из staging или dwh; берём staging без фильтра batch
         result = client.execute(f"SELECT DISTINCT {id_col} FROM staging.{table}")
     return {r[0] for r in result if r[0] is not None}
 
 
 def run_quality_checks(batch_id: str) -> int:
-    """
-    Проверяет ключевые таблицы batch'а.
-    Бракованные → quarantine.
-    Возвращает число отклонённых записей.
-    """
     print("Data Quality checks...")
     product_ids = fetch_id_set("products", "product_id")
     zone_ids = fetch_id_set("warehouse_zones", "zone_id")
 
     total_rejected = 0
 
-    # stock_movements
     mv_rows = fetch_staging_rows("stock_movements", batch_id)
     _, rejects_mv = check_stock_movements(mv_rows, batch_id, product_ids, zone_ids)
     total_rejected += save_quarantine(rejects_mv)
     print(f"  stock_movements: checked={len(mv_rows)}, rejected={len(rejects_mv)}")
 
-    # receipt_items
     ri_rows = fetch_staging_rows("receipt_items", batch_id)
     _, rejects_ri = check_receipt_items(ri_rows, batch_id, product_ids)
     total_rejected += save_quarantine(rejects_ri)
