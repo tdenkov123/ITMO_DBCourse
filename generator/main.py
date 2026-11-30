@@ -118,17 +118,23 @@ def flush(cur, rows):
     )
 
 
+def primary_start(days):
+    today = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    end = today - timedelta(days=15)
+    return end - timedelta(days=days - 1)
+
+
 def primary(days, rows, seed):
     conn = connect()
     cur = conn.cursor()
     cur.execute("SELECT count(*) FROM stock_movements")
     if cur.fetchone()[0]:
         raise SystemExit("база уже заполнена, для новой порции используйте --mode incremental")
-    now = datetime(2024, 1, 1)
-    seed_dicts(cur, now)
-    n = add_movements(cur, now, days, rows, seed)
+    start = primary_start(days)
+    seed_dicts(cur, start)
+    n = add_movements(cur, start, days, rows, seed)
     conn.commit()
-    print(f"primary: {n} движений")
+    print(f"primary: {n} движений, с {start.date()}")
 
 
 def incremental(days, rows, seed):

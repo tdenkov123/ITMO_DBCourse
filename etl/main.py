@@ -21,7 +21,8 @@ def run_initial():
     print("=" * 60)
 
     batch_id = make_batch_id()
-    started_at = datetime.utcnow()
+    # started_at = datetime.utcnow()
+    started_at = datetime.now()
     extracted_at = started_at
     print(f"batch_id = {batch_id}")
 

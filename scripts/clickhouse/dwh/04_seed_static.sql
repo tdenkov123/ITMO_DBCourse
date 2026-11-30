@@ -20,7 +20,8 @@ SELECT
     if(toDayOfWeek(d) IN (6, 7), 1, 0)      AS is_weekend
 FROM
 (
-    SELECT toDate('2023-01-01') + number AS d
+    SELECT toDate(today() - INTERVAL 3 YEAR) + number AS d
     FROM system.numbers
     LIMIT 365 * 4 + 2
-);
+)
+WHERE d NOT IN (SELECT full_date FROM dwh.dim_date);
