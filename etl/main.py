@@ -3,16 +3,16 @@ from datetime import datetime
 
 from config import INCREMENTAL_TABLES
 from extract import extract_table
+from journal import log_batch
 from load_staging import (
+    cleanup_staging,
+    get_watermark,
     load_to_staging,
     make_batch_id,
     update_watermark,
-    get_watermark,
-    cleanup_staging,
 )
-from transform_load_dwh import run_transform_load
 from quality import run_quality_checks
-from journal import log_batch
+from transform_load_dwh import run_transform_load
 
 
 def run_initial():

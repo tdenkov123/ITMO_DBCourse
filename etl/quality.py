@@ -1,6 +1,6 @@
-from datetime import datetime, date
-from typing import List, Dict, Any, Tuple
 import json
+from datetime import date, datetime
+from typing import Any
 
 from load_staging import get_ch_client
 
@@ -35,11 +35,11 @@ def _reject(
 
 
 def check_stock_movements(
-    rows: List[Dict[str, Any]],
+    rows: list[dict[str, Any]],
     batch_id: str,
     valid_product_ids: set,
     valid_zone_ids: set,
-) -> Tuple[List[dict], List[dict]]:
+) -> tuple[list[dict], list[dict]]:
     good = []
     rejects = []
 
@@ -117,10 +117,10 @@ def check_stock_movements(
 
 
 def check_receipt_items(
-    rows: List[Dict[str, Any]],
+    rows: list[dict[str, Any]],
     batch_id: str,
     valid_product_ids: set,
-) -> Tuple[List[dict], List[dict]]:
+) -> tuple[list[dict], list[dict]]:
     good, rejects = [], []
     for r in rows:
         extracted_at = r.get("extracted_at") or datetime.utcnow()
@@ -153,7 +153,7 @@ def check_receipt_items(
     return good, rejects
 
 
-def save_quarantine(rejects: List[dict]) -> int:
+def save_quarantine(rejects: list[dict]) -> int:
     if not rejects:
         return 0
     client = get_ch_client()
@@ -181,7 +181,7 @@ def save_quarantine(rejects: List[dict]) -> int:
     return len(rejects)
 
 
-def fetch_staging_rows(table: str, batch_id: str) -> List[dict]:
+def fetch_staging_rows(table: str, batch_id: str) -> list[dict]:
     client = get_ch_client()
     rows = client.execute(
         f"SELECT * FROM staging.{table} WHERE batch_id = %(b)s",

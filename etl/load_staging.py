@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta
-from typing import List, Dict, Any
 import uuid
+from datetime import datetime, timedelta
+from typing import Any
 
 try:
     from clickhouse_driver import Client
@@ -27,7 +27,7 @@ def make_batch_id() -> str:
 
 def load_to_staging(
     table: str,
-    rows: List[Dict[str, Any]],
+    rows: list[dict[str, Any]],
     batch_id: str,
     extracted_at: datetime,
 ) -> int:

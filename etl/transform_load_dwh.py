@@ -1,8 +1,8 @@
-from typing import Optional
+
 from load_staging import get_ch_client
 
 
-def load_dim_product(batch_id: Optional[str] = None):
+def load_dim_product(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND batch_id = '{batch_id}'" if batch_id else ""
 
@@ -34,7 +34,7 @@ def load_dim_product(batch_id: Optional[str] = None):
     """)
 
 
-def load_dim_supplier(batch_id: Optional[str] = None):
+def load_dim_supplier(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND batch_id = '{batch_id}'" if batch_id else ""
 
@@ -59,7 +59,7 @@ def load_dim_supplier(batch_id: Optional[str] = None):
     """)
 
 
-def load_dim_warehouse(batch_id: Optional[str] = None):
+def load_dim_warehouse(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND batch_id = '{batch_id}'" if batch_id else ""
 
@@ -73,7 +73,7 @@ def load_dim_warehouse(batch_id: Optional[str] = None):
     """)
 
 
-def load_dim_zone(batch_id: Optional[str] = None):
+def load_dim_zone(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND batch_id = '{batch_id}'" if batch_id else ""
 
@@ -87,7 +87,7 @@ def load_dim_zone(batch_id: Optional[str] = None):
     """)
 
 
-def load_fact_movements(batch_id: Optional[str] = None):
+def load_fact_movements(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND m.batch_id = '{batch_id}'" if batch_id else ""
     quarantine_filter = ""
@@ -136,7 +136,7 @@ def load_fact_movements(batch_id: Optional[str] = None):
     """)
 
 
-def load_fact_balances(batch_id: Optional[str] = None):
+def load_fact_balances(batch_id: str | None = None):
     client = get_ch_client()
     batch_filter = f"AND b.batch_id = '{batch_id}'" if batch_id else ""
 
@@ -157,7 +157,7 @@ def load_fact_balances(batch_id: Optional[str] = None):
     """)
 
 
-def run_transform_load(batch_id: Optional[str] = None):
+def run_transform_load(batch_id: str | None = None):
     print("transform + load -> dwh")
     load_dim_warehouse(batch_id)
     load_dim_zone(batch_id)

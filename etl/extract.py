@@ -1,10 +1,8 @@
 from datetime import datetime
-from typing import Optional, List, Any, Tuple
 
 import psycopg2
+from config import config
 from psycopg2.extras import RealDictCursor
-
-from config import config, INCREMENTAL_TABLES
 
 
 def get_pg_conn():
@@ -19,19 +17,18 @@ def get_pg_conn():
 
 def extract_table(
     table: str,
-    watermark: Optional[datetime] = None,
+    watermark: datetime | None = None,
     full: bool = False,
-) -> Tuple[List[dict], datetime]:
-    with get_pg_conn() as conn:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            if full or watermark is None:
-                cur.execute(f"SELECT * FROM {table}")
-            else:
-                cur.execute(
-                    f"SELECT * FROM {table} WHERE modified_at > %s ORDER BY modified_at",
-                    (watermark,),
-                )
-            rows = [dict(r) for r in cur.fetchall()]
+) -> tuple[list[dict], datetime]:
+    with get_pg_conn() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
+        if full or watermark is None:
+            cur.execute(f"SELECT * FROM {table}")
+        else:
+            cur.execute(
+                f"SELECT * FROM {table} WHERE modified_at > %s ORDER BY modified_at",
+                (watermark,),
+            )
+        rows = [dict(r) for r in cur.fetchall()]
 
     max_mod = watermark or datetime(1970, 1, 1)
     for r in rows:

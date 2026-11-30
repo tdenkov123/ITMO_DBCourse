@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from load_staging import get_ch_client
 
@@ -12,7 +11,7 @@ def log_batch(
     rows_read: int = 0,
     rows_loaded: int = 0,
     rows_rejected: int = 0,
-    error_message: Optional[str] = None,
+    error_message: str | None = None,
 ) -> None:
     client = get_ch_client()
     client.execute(
