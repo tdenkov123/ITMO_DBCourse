@@ -86,7 +86,7 @@ def check_stock_movements(
             _reject(rejects, batch_id, "stock_movements", pk, "BAD_DATE",
                     "movement_dt is null", r, extracted_at)
             bad = True
-        elif isinstance(mdt, datetime) and mdt > datetime.utcnow().replace(tzinfo=mdt.tzinfo):
+        elif isinstance(mdt, datetime) and mdt > datetime.now().replace(tzinfo=mdt.tzinfo):
             _reject(rejects, batch_id, "stock_movements", pk, "BAD_DATE",
                     "movement_dt in the future", r, extracted_at)
             bad = True
@@ -123,7 +123,7 @@ def check_receipt_items(
 ) -> tuple[list[dict], list[dict]]:
     good, rejects = [], []
     for r in rows:
-        extracted_at = r.get("extracted_at") or datetime.utcnow()
+        extracted_at = r.get("extracted_at") or datetime.now()
         pk = r.get("receipt_item_id")
         bad = False
 
